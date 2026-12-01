@@ -1,10 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="so">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#168b45">
+
 <title>Buyer Registration — MY DELIVERY</title>
 
 <link rel="stylesheet" href="theme.css">
@@ -139,9 +139,10 @@ input::placeholder,textarea::placeholder{
  padding:12px;
  border-radius:10px;
  font-size:13px;
- line-height:1.5;
+ line-height:1.6;
  margin-bottom:15px;
  text-align:left;
+ overflow-wrap:anywhere;
 }
 
 .message.error{
@@ -176,7 +177,6 @@ input::placeholder,textarea::placeholder{
 .seller-link strong{
  color:#168b45;
 }
-
 </style>
 </head>
 
@@ -184,77 +184,75 @@ input::placeholder,textarea::placeholder{
 
 <div class="container">
 
- <a class="back" href="index.html">
-  ← Back
- </a>
+<a class="back" href="index.html">← Back</a>
 
- <div class="card">
+<div class="card">
 
-  <div class="logo">MD</div>
+<div class="logo">MD</div>
 
-  <h1>Buyer Registration</h1>
+<h1>Buyer Registration</h1>
 
-  <p class="subtitle">
-   Ku soo dhowow MY DELIVERY.
-   Geli xogtaada si aad u bilowdo wax iibsiga.
-  </p>
+<p class="subtitle">
+Ku soo dhowow MY DELIVERY.
+Geli xogtaada si aad u bilowdo wax iibsiga.
+</p>
 
-  <div id="message" class="message"></div>
+<div id="message" class="message"></div>
 
-  <form id="buyerForm">
+<form id="buyerForm">
 
-   <div class="field">
-    <label for="buyerName">Magacaaga</label>
-    <input
-     id="buyerName"
-     type="text"
-     placeholder="Geli magacaaga"
-     maxlength="60"
-     autocomplete="name"
-     required
-    >
-   </div>
+<div class="field">
+<label for="buyerName">Magacaaga</label>
+<input
+ id="buyerName"
+ type="text"
+ placeholder="Geli magacaaga"
+ maxlength="60"
+ autocomplete="name"
+ required
+>
+</div>
 
-   <div class="field">
-    <label for="buyerPhone">Number-ka telefoonka</label>
-    <input
-     id="buyerPhone"
-     type="tel"
-     placeholder="Tusaale: 063XXXXXXX"
-     maxlength="20"
-     inputmode="tel"
-     autocomplete="tel"
-     required
-    >
-   </div>
+<div class="field">
+<label for="buyerPhone">Number-ka telefoonka</label>
+<input
+ id="buyerPhone"
+ type="tel"
+ placeholder="Tusaale: 063XXXXXXX"
+ maxlength="20"
+ inputmode="tel"
+ autocomplete="tel"
+ required
+>
+</div>
 
-   <div class="field">
-    <label for="buyerAddress">Address-kaaga</label>
-    <textarea
-     id="buyerAddress"
-     placeholder="Geli magaalada, xaafadda iyo goobtaada..."
-     maxlength="300"
-     autocomplete="street-address"
-     required
-    ></textarea>
-   </div>
+<div class="field">
+<label for="buyerAddress">Address-kaaga</label>
+<textarea
+ id="buyerAddress"
+ placeholder="Geli magaalada, xaafadda iyo goobtaada..."
+ maxlength="300"
+ autocomplete="street-address"
+ required
+></textarea>
+</div>
 
-   <button class="submit" id="submitBtn" type="submit">
-    Create Buyer Account
-   </button>
+<button class="submit" id="submitBtn" type="submit">
+Create Buyer Account
+</button>
 
-  </form>
+</form>
 
-  <p class="note">
-   Xogtaada waxaa loo isticmaali doonaa
-   diiwaangelinta iyo gaarsiinta dalabaadkaaga.
-  </p>
+<p class="note">
+Xogtaada waxaa loo isticmaali doonaa
+diiwaangelinta iyo gaarsiinta dalabaadkaaga.
+</p>
 
- </div>
+</div>
 
- <a class="seller-link" href="login.html">
-  Ma tahay Seller? <strong>Seller Login</strong>
- </a>
+<a class="seller-link" href="login.html">
+Ma tahay Seller? <strong>Seller Login</strong>
+</a>
 
 </div>
 
@@ -284,6 +282,32 @@ function showMessage(text,type){
  message.className = "message " + type;
 }
 
+function getErrorMessage(error){
+
+ const code = error.code || "unknown-error";
+
+ const errors = {
+  "auth/operation-not-allowed":
+   "Anonymous Login lama furin Firebase Authentication.",
+
+  "auth/network-request-failed":
+   "Internet-ka ayaa cilad leh. Hubi internet-kaaga.",
+
+  "auth/too-many-requests":
+   "Isku dayo badan ayaa dhacay. Sug xoogaa.",
+
+  "permission-denied":
+   "Firestore Rules ayaa diiday kaydinta Buyer-ka.",
+
+  "unauthenticated":
+   "Firebase Auth ma aqoonsan isticmaalaha."
+ };
+
+ return errors[code] ||
+        errors[code.replace("firestore/","")] ||
+        "Error Code: " + code + " | " + (error.message || "Unknown error");
+}
+
 form.addEventListener("submit",async event=>{
 
  event.preventDefault();
@@ -303,7 +327,7 @@ form.addEventListener("submit",async event=>{
  }
 
  if(address.length < 3){
-  showMessage("Fadlan geli address-kaaga.","error");
+  showMessage("Fadlan geli address sax ah.","error");
   return;
  }
 
@@ -314,27 +338,41 @@ form.addEventListener("submit",async event=>{
 
   let user = auth.currentUser;
 
-  // Buyer cusub: Firebase Anonymous Account
+  // Haddii uusan jirin account, samee Anonymous Account
   if(!user){
+
    const result = await signInAnonymously(auth);
    user = result.user;
+
   }
 
   // Ha beddelin Seller account
   if(!user.isAnonymous){
+
    throw new Error(
     "Waxaad ku jirtaa account kale. Ka bax account-kaas marka hore."
    );
+
   }
 
   const userRef = doc(db,"users",user.uid);
+
   const oldUser = await getDoc(userRef);
 
   const oldData = oldUser.exists()
    ? oldUser.data()
    : {};
 
-  // Save Buyer information
+  // Ka ilaali account kale in lagu beddelo Buyer
+  if(oldData.role && oldData.role !== "buyer"){
+
+   throw new Error(
+    "Account-kan hore ayuu ugu diiwaangashan yahay role kale."
+   );
+
+  }
+
+  // Kaydi xogta Buyer
   await setDoc(userRef,{
 
    name:name,
@@ -344,13 +382,13 @@ form.addEventListener("submit",async event=>{
    role:"buyer",
    accountType:"buyer",
 
-   createdAt: oldData.createdAt || serverTimestamp(),
+   createdAt:oldData.createdAt || serverTimestamp(),
    updatedAt:serverTimestamp()
 
   },{merge:true});
 
   showMessage(
-   "Account-kaaga waa la sameeyay! Waxaan kuu gudbinaynaa Home...",
+   "Account-kaaga si guul leh ayaa loo sameeyay!",
    "success"
   );
 
@@ -358,27 +396,16 @@ form.addEventListener("submit",async event=>{
 
   setTimeout(()=>{
    window.location.replace("home.html");
-  },1000);
+  },1200);
 
  }catch(error){
 
-  console.error("Buyer registration error:",error);
+  console.error("Buyer Registration Error:",error);
 
-  let errorText = "Account-ka lama samayn. Fadlan mar kale isku day.";
-
-  if(error.code === "auth/operation-not-allowed"){
-   errorText = "Anonymous Login lama furin Firebase Authentication.";
-  }
-
-  if(error.code === "permission-denied"){
-   errorText = "Firestore Rules ayaa diiday kaydinta xogta Buyer-ka.";
-  }
-
-  if(error.message && !error.code){
-   errorText = error.message;
-  }
-
-  showMessage(errorText,"error");
+  showMessage(
+   getErrorMessage(error),
+   "error"
+  );
 
   button.disabled = false;
   button.textContent = "Create Buyer Account";
