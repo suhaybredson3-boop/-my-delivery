@@ -1,0 +1,847 @@
+
+<!DOCTYPE html>
+<html lang="so" dir="ltr" data-theme="system">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168b45">
+<meta name="description" content="MY DELIVERY Notifications">
+<title>Notifications — MY DELIVERY</title>
+
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" defer></script>
+
+<style>
+*{box-sizing:border-box}
+:root{
+ --green:#168b45;
+ --green-dark:#106b35;
+ --bg:var(--background,#f5f7f6);
+ --card:var(--surface,#ffffff);
+ --text:var(--text-primary,#17231b);
+ --muted:var(--text-secondary,#748078);
+ --border:var(--outline,#e5ebe6);
+ --soft:#eaf5ed;
+ --danger:#dc3545;
+}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Arial,Helvetica,sans-serif;
+ min-height:100vh;
+ transition:background .25s,color .25s;
+}
+button{font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+a{color:inherit;text-decoration:none}
+svg{width:20px;height:20px;flex-shrink:0}
+.topbar{
+ position:sticky;top:0;z-index:20;
+ background:var(--card);
+ border-bottom:1px solid var(--border);
+ padding:14px 16px;
+}
+.top-inner{
+ max-width:850px;margin:auto;
+ display:flex;align-items:center;gap:13px;
+}
+.back-btn{
+ width:40px;height:40px;border:1px solid var(--border);
+ border-radius:12px;background:var(--bg);
+ color:var(--text);display:grid;place-items:center;
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand img{width:36px;height:36px;object-fit:contain}
+.brand strong{font-size:16px;display:block}
+.brand small{font-size:11px;color:var(--muted)}
+.spacer{flex:1}
+.refresh-btn{
+ width:40px;height:40px;border:1px solid var(--border);
+ border-radius:12px;background:var(--bg);color:var(--text);
+ display:grid;place-items:center;
+}
+.container{max-width:850px;margin:auto;padding:22px 15px 105px}
+.heading{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:12px;margin-bottom:18px;
+}
+.heading h1{font-size:25px;margin:0 0 5px}
+.heading p{margin:0;color:var(--muted);font-size:13px}
+.unread-badge{
+ background:var(--soft);color:var(--green-dark);
+ padding:8px 12px;border-radius:30px;
+ font-size:12px;font-weight:700;white-space:nowrap;
+}
+.toolbar{
+ background:var(--card);border:1px solid var(--border);
+ border-radius:16px;padding:13px;margin-bottom:15px;
+}
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:3px}
+.filter{
+ border:1px solid var(--border);background:var(--bg);
+ color:var(--muted);padding:9px 15px;
+ border-radius:30px;font-size:13px;white-space:nowrap;
+}
+.filter.active{
+ background:var(--green);color:white;border-color:var(--green);
+}
+.actions{
+ display:flex;flex-wrap:wrap;gap:9px;margin-top:13px;
+ align-items:center;
+}
+.action-btn{
+ border:1px solid var(--border);background:var(--bg);
+ color:var(--text);border-radius:10px;padding:9px 11px;
+ display:flex;align-items:center;gap:7px;font-size:12px;
+}
+.action-btn svg{width:16px;height:16px}
+.action-btn.primary{background:var(--green);color:white;border-color:var(--green)}
+.action-btn.danger{color:var(--danger)}
+.select-label{
+ display:flex;align-items:center;gap:7px;
+ color:var(--muted);font-size:12px;margin-inline-end:auto;
+}
+input[type=checkbox]{accent-color:var(--green);width:16px;height:16px}
+.list{display:flex;flex-direction:column;gap:11px}
+.notification{
+ background:var(--card);border:1px solid var(--border);
+ border-radius:15px;padding:15px;
+ display:flex;gap:12px;align-items:flex-start;
+ transition:transform .2s,border-color .2s;
+}
+.notification.unread{border-inline-start:4px solid var(--green)}
+.notification.selected{outline:2px solid var(--green)}
+.check-wrap{padding-top:7px}
+.notice-icon{
+ width:43px;height:43px;flex-shrink:0;
+ border-radius:13px;background:var(--soft);
+ color:var(--green);display:grid;place-items:center;
+}
+.notice-icon svg{width:21px;height:21px}
+.notice-content{flex:1;min-width:0}
+.notice-title{font-size:14px;font-weight:700;margin:2px 0 7px}
+.notice-message{
+ color:var(--muted);font-size:13px;line-height:1.6;
+ overflow-wrap:anywhere;
+}
+.notice-time{font-size:11px;color:var(--muted);margin-top:9px}
+.notice-actions{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}
+.small-btn{
+ border:1px solid var(--border);background:var(--bg);
+ color:var(--text);border-radius:8px;padding:7px 9px;
+ font-size:11px;display:flex;align-items:center;gap:5px;
+}
+.small-btn svg{width:14px;height:14px}
+.small-btn.delete{color:var(--danger)}
+.empty{
+ text-align:center;padding:55px 15px;
+ background:var(--card);border:1px solid var(--border);
+ border-radius:16px;
+}
+.empty-icon{
+ width:65px;height:65px;border-radius:20px;
+ background:var(--soft);color:var(--green);
+ display:grid;place-items:center;margin:0 auto 15px;
+}
+.empty-icon svg{width:30px;height:30px}
+.empty h3{margin:0 0 8px;font-size:17px}
+.empty p{margin:0;color:var(--muted);font-size:13px}
+.loading{text-align:center;padding:35px;color:var(--muted);font-size:13px}
+.spinner{
+ width:25px;height:25px;border:3px solid var(--border);
+ border-top-color:var(--green);border-radius:50%;
+ animation:spin .8s linear infinite;margin:0 auto 12px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bottom-nav{
+ position:fixed;bottom:0;left:0;right:0;z-index:30;
+ background:var(--card);border-top:1px solid var(--border);
+ display:flex;justify-content:center;
+ padding:9px 8px calc(9px + env(safe-area-inset-bottom));
+}
+.nav-inner{
+ width:100%;max-width:650px;
+ display:flex;justify-content:space-around;
+}
+.nav-item{
+ display:flex;flex-direction:column;align-items:center;
+ gap:4px;color:var(--muted);font-size:10px;
+ min-width:55px;
+}
+.nav-item svg{width:21px;height:21px}
+.nav-item.active{color:var(--green);font-weight:700}
+.toast{
+ position:fixed;bottom:90px;left:50%;
+ transform:translateX(-50%);
+ background:#17231b;color:white;
+ padding:12px 17px;border-radius:11px;
+ font-size:13px;z-index:100;display:none;
+ max-width:90%;text-align:center;
+}
+@media(min-width:600px){
+ .container{padding-top:30px}
+ .notification{padding:17px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+ <div class="top-inner">
+  <button class="back-btn" id="backBtn" aria-label="Back">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="m15 18-6-6 6-6"/>
+   </svg>
+  </button>
+
+  <div class="brand">
+   <img src="logo.png" alt="MY DELIVERY">
+   <div>
+    <strong>MY DELIVERY</strong>
+    <small id="brandSubtitle">Delivery Made Easy</small>
+   </div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <button class="refresh-btn" id="refreshBtn" aria-label="Refresh">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M20 7v5h-5M4 17v-5h5"/>
+    <path d="M5.5 9a7 7 0 0 1 12-2L20 12M4 12l2.5 5a7 7 0 0 0 12-2"/>
+   </svg>
+  </button>
+ </div>
+</header>
+
+<main class="container">
+
+ <div class="heading">
+  <div>
+   <h1 id="pageTitle">Notifications</h1>
+   <p id="pageSubtitle">Your latest updates and messages</p>
+  </div>
+  <div class="unread-badge" id="unreadBadge">0 Unread</div>
+ </div>
+
+ <section class="toolbar">
+  <div class="filters">
+   <button class="filter active" data-filter="all" id="filterAll">All</button>
+   <button class="filter" data-filter="unread" id="filterUnread">Unread</button>
+   <button class="filter" data-filter="read" id="filterRead">Read</button>
+  </div>
+
+  <div class="actions">
+   <label class="select-label">
+    <input type="checkbox" id="selectAll">
+    <span id="selectAllText">Select all</span>
+   </label>
+
+   <button class="action-btn primary" id="markAllBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+     <path d="m5 12 4 4L19 6"/>
+    </svg>
+    <span id="markAllText">Read all</span>
+   </button>
+
+   <button class="action-btn danger" id="deleteSelectedBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+     <path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 11v5m4-5v5"/>
+    </svg>
+    <span id="deleteSelectedText">Delete selected</span>
+   </button>
+  </div>
+ </section>
+
+ <section id="notificationList" class="list">
+  <div class="loading">
+   <div class="spinner"></div>
+   <span id="loadingText">Loading notifications...</span>
+  </div>
+ </section>
+
+</main>
+
+<nav class="bottom-nav">
+ <div class="nav-inner">
+
+  <a href="home.html" class="nav-item">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+    <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/>
+   </svg>
+   <span id="navHome">Home</span>
+  </a>
+
+  <a href="cart.html" class="nav-item">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+    <path d="M3 3h2l2.5 12h11L21 7H6"/>
+    <circle cx="9" cy="19" r="1.5"/>
+    <circle cx="18" cy="19" r="1.5"/>
+   </svg>
+   <span id="navCart">Cart</span>
+  </a>
+
+  <a href="notifications.html" class="nav-item active">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+    <path d="M10 21h4"/>
+   </svg>
+   <span id="navNotifications">Alerts</span>
+  </a>
+
+  <a href="profile.html" class="nav-item">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+    <circle cx="12" cy="8" r="4"/>
+    <path d="M4 21a8 8 0 0 1 16 0"/>
+   </svg>
+   <span id="navProfile">Profile</span>
+  </a>
+
+ </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { auth, db } from "./firebase.js";
+
+import {
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+
+import {
+ collection, query, where, onSnapshot,
+ updateDoc, deleteDoc, doc, serverTimestamp,
+ writeBatch
+} from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+
+const translations = {
+ SO:{
+  title:"Ogeysiisyada",
+  subtitle:"Wararkii iyo fariimihii kuugu dambeeyay",
+  unread:"Aan la akhrin",
+  all:"Dhammaan",unreadFilter:"Aan la akhrin",read:"La akhriyey",
+  select:"Dhammaan dooro",
+  markAll:"Dhammaan akhri",
+  deleteSelected:"Tirtir kuwa la doortay",
+  loading:"Ogeysiisyada waa la soo rarayaa...",
+  emptyTitle:"Wax ogeysiis ah ma jiro",
+  emptyMessage:"Marka fariin cusub timaado halkan ayaad ku arki doontaa.",
+  emptyUnread:"Ma jiraan ogeysiisyo aan la akhrin.",
+  emptyRead:"Ma jiraan ogeysiisyo la akhriyey.",
+  markRead:"Akhri",
+  delete:"Tirtir",
+  readStatus:"La akhriyey",
+  unreadStatus:"Cusub",
+  confirmDelete:"Ma hubtaa inaad tirtirayso ogeysiiskan?",
+  confirmBulk:"Ma hubtaa inaad tirtirayso ogeysiisyada aad dooratay?",
+  confirmAll:"Ma rabtaa inaad dhammaan ogeysiisyada akhrido?",
+  successRead:"Ogeysiiska waa la akhriyey.",
+  successAll:"Dhammaan waa la akhriyey.",
+  successDelete:"Ogeysiiska waa la tirtiray.",
+  successBulk:"Ogeysiisyadii la doortay waa la tirtiray.",
+  choose:"Fadlan dooro ogeysiis marka hore.",
+  error:"Waxbaa khaldamay. Fadlan mar kale isku day.",
+  home:"Bogga hore",cart:"Gaadhiga",
+  alerts:"Ogeysiisyo",profile:"Profile",
+  back:"Dib u noqo"
+ },
+ EN:{
+  title:"Notifications",
+  subtitle:"Your latest updates and messages",
+  unread:"Unread",
+  all:"All",unreadFilter:"Unread",read:"Read",
+  select:"Select all",
+  markAll:"Read all",
+  deleteSelected:"Delete selected",
+  loading:"Loading notifications...",
+  emptyTitle:"No notifications",
+  emptyMessage:"New notifications will appear here.",
+  emptyUnread:"There are no unread notifications.",
+  emptyRead:"There are no read notifications.",
+  markRead:"Mark read",
+  delete:"Delete",
+  readStatus:"Read",
+  unreadStatus:"New",
+  confirmDelete:"Are you sure you want to delete this notification?",
+  confirmBulk:"Are you sure you want to delete selected notifications?",
+  confirmAll:"Do you want to mark all notifications as read?",
+  successRead:"Notification marked as read.",
+  successAll:"All notifications marked as read.",
+  successDelete:"Notification deleted.",
+  successBulk:"Selected notifications deleted.",
+  choose:"Please select notifications first.",
+  error:"Something went wrong. Please try again.",
+  home:"Home",cart:"Cart",
+  alerts:"Alerts",profile:"Profile",
+  back:"Go back"
+ },
+ AR:{
+  title:"الإشعارات",
+  subtitle:"آخر التحديثات والرسائل",
+  unread:"غير مقروء",
+  all:"الكل",unreadFilter:"غير مقروء",read:"مقروء",
+  select:"تحديد الكل",
+  markAll:"قراءة الكل",
+  deleteSelected:"حذف المحدد",
+  loading:"جارٍ تحميل الإشعارات...",
+  emptyTitle:"لا توجد إشعارات",
+  emptyMessage:"ستظهر الإشعارات الجديدة هنا.",
+  emptyUnread:"لا توجد إشعارات غير مقروءة.",
+  emptyRead:"لا توجد إشعارات مقروءة.",
+  markRead:"تحديد كمقروء",
+  delete:"حذف",
+  readStatus:"مقروء",
+  unreadStatus:"جديد",
+  confirmDelete:"هل تريد حذف هذا الإشعار؟",
+  confirmBulk:"هل تريد حذف الإشعارات المحددة؟",
+  confirmAll:"هل تريد تحديد جميع الإشعارات كمقروءة؟",
+  successRead:"تم تحديد الإشعار كمقروء.",
+  successAll:"تمت قراءة جميع الإشعارات.",
+  successDelete:"تم حذف الإشعار.",
+  successBulk:"تم حذف الإشعارات المحددة.",
+  choose:"يرجى تحديد إشعار أولاً.",
+  error:"حدث خطأ. حاول مرة أخرى.",
+  home:"الرئيسية",cart:"السلة",
+  alerts:"الإشعارات",profile:"الملف الشخصي",
+  back:"رجوع"
+ }
+};
+
+let language = "SO";
+let currentUser = null;
+let notifications = [];
+let selectedIds = new Set();
+let activeFilter = "all";
+let unsubscribe = null;
+let toastTimer = null;
+
+const $ = id => document.getElementById(id);
+
+function t(key){
+ return translations[language]?.[key] || translations.EN[key] || key;
+}
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#039;"
+ }[char]));
+}
+
+function showToast(message){
+ const toast = $("toast");
+ toast.textContent = message;
+ toast.style.display = "block";
+ clearTimeout(toastTimer);
+ toastTimer = setTimeout(()=>toast.style.display="none",2800);
+}
+
+function applyLanguage(){
+ const saved = localStorage.getItem("myDeliveryLanguage") || "SO";
+ language = ["SO","EN","AR"].includes(saved) ? saved : "SO";
+
+ document.documentElement.lang = language === "AR" ? "ar" : language === "EN" ? "en" : "so";
+ document.documentElement.dir = language === "AR" ? "rtl" : "ltr";
+
+ $("pageTitle").textContent=t("title");
+ $("pageSubtitle").textContent=t("subtitle");
+ $("filterAll").textContent=t("all");
+ $("filterUnread").textContent=t("unreadFilter");
+ $("filterRead").textContent=t("read");
+ $("selectAllText").textContent=t("select");
+ $("markAllText").textContent=t("markAll");
+ $("deleteSelectedText").textContent=t("deleteSelected");
+ $("loadingText").textContent=t("loading");
+ $("navHome").textContent=t("home");
+ $("navCart").textContent=t("cart");
+ $("navNotifications").textContent=t("alerts");
+ $("navProfile").textContent=t("profile");
+ $("backBtn").setAttribute("aria-label",t("back"));
+
+ renderNotifications();
+}
+
+window.addEventListener("storage", event=>{
+ if(event.key==="myDeliveryLanguage") applyLanguage();
+});
+
+window.addEventListener("myDeliveryLanguageChanged",applyLanguage);
+window.addEventListener("pageshow",applyLanguage);
+
+
+function isRead(item){
+ return item.read === true || item.isRead === true;
+}
+
+function getDate(item){
+ const value=item.createdAt || item.timestamp;
+
+ if(value?.toDate) return value.toDate();
+ if(value instanceof Date) return value;
+
+ if(typeof value==="number") return new Date(value);
+ if(typeof value==="string"){
+  const date=new Date(value);
+  if(!Number.isNaN(date.getTime())) return date;
+ }
+ return null;
+}
+
+function formatDate(item){
+ const date=getDate(item);
+ if(!date) return "";
+
+ try{
+  return new Intl.DateTimeFormat(
+   language==="AR"?"ar":language==="EN"?"en":"so",
+   {dateStyle:"medium",timeStyle:"short"}
+  ).format(date);
+ }catch{
+  return date.toLocaleString();
+ }
+}
+
+function getIcon(type){
+ const icons={
+  order:'<path d="M3 7h18v13H3zM3 7l2-4h14l2 4M8 12h8"/>',
+  message:'<path d="M21 11.5a8.5 8.5 0 0 1-12.8 7.3L3 20l1.2-4.1A8.5 8.5 0 1 1 21 11.5Z"/>',
+  success:'<path d="m5 12 4 4L19 6"/>',
+  warning:'<path d="M12 3 2.5 20h19L12 3Z M12 9v5m0 3h.01"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  default:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>'
+ };
+
+ const key=String(type||"").toLowerCase();
+ let path=icons.default;
+
+ if(key.includes("order")) path=icons.order;
+ else if(key.includes("message")||key.includes("chat")) path=icons.message;
+ else if(key.includes("success")||key.includes("approved")) path=icons.success;
+ else if(key.includes("warning")||key.includes("alert")) path=icons.warning;
+ else if(key.includes("user")||key.includes("follow")) path=icons.user;
+
+ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+}
+
+function getVisible(){
+ return notifications.filter(item=>{
+  if(activeFilter==="unread") return !isRead(item);
+  if(activeFilter==="read") return isRead(item);
+  return true;
+ });
+}
+
+function updateUnreadCount(){
+ const count=notifications.filter(item=>!isRead(item)).length;
+ $("unreadBadge").textContent=`${count} ${t("unread")}`;
+ $("markAllBtn").disabled=count===0;
+}
+
+function renderNotifications(){
+ if(!$("notificationList")) return;
+
+ updateUnreadCount();
+
+ const visible=getVisible();
+ const list=$("notificationList");
+ list.replaceChildren();
+
+ if(!visible.length){
+  const box=document.createElement("div");
+  box.className="empty";
+
+  let message=t("emptyMessage");
+  if(activeFilter==="unread") message=t("emptyUnread");
+  if(activeFilter==="read") message=t("emptyRead");
+
+  box.innerHTML=`
+   <div class="empty-icon">
+    ${getIcon("default")}
+   </div>
+   <h3>${escapeHTML(t("emptyTitle"))}</h3>
+   <p>${escapeHTML(message)}</p>
+  `;
+  list.appendChild(box);
+  $("selectAll").checked=false;
+  return;
+ }
+
+ visible.sort((a,b)=>{
+  const da=getDate(a)?.getTime()||0;
+  const db=getDate(b)?.getTime()||0;
+  return db-da;
+ });
+
+ visible.forEach(item=>{
+  const read=isRead(item);
+  const selected=selectedIds.has(item.id);
+
+  const title=item.title || "MY DELIVERY";
+  const message=item.message || item.text || item.body || "";
+  const date=formatDate(item);
+
+  const card=document.createElement("article");
+  card.className="notification"+(!read?" unread":"")+(selected?" selected":"");
+
+  const check=document.createElement("div");
+  check.className="check-wrap";
+
+  const checkbox=document.createElement("input");
+  checkbox.type="checkbox";
+  checkbox.checked=selected;
+  checkbox.setAttribute("aria-label","Select notification");
+  checkbox.addEventListener("change",()=>{
+   if(checkbox.checked) selectedIds.add(item.id);
+   else selectedIds.delete(item.id);
+   renderNotifications();
+  });
+
+  check.appendChild(checkbox);
+
+  const icon=document.createElement("div");
+  icon.className="notice-icon";
+  icon.innerHTML=getIcon(item.type);
+
+  const content=document.createElement("div");
+  content.className="notice-content";
+
+  const heading=document.createElement("div");
+  heading.className="notice-title";
+  heading.textContent=title;
+
+  const body=document.createElement("div");
+  body.className="notice-message";
+  body.textContent=message;
+
+  const time=document.createElement("div");
+  time.className="notice-time";
+  time.textContent=date+(date?" · ":"")+(read?t("readStatus"):t("unreadStatus"));
+
+  const actions=document.createElement("div");
+  actions.className="notice-actions";
+
+  if(!read){
+   const mark=document.createElement("button");
+   mark.className="small-btn";
+   mark.innerHTML=`
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+     <path d="m5 12 4 4L19 6"/>
+    </svg>
+    <span>${escapeHTML(t("markRead"))}</span>
+   `;
+   mark.addEventListener("click",()=>markAsRead(item.id));
+   actions.appendChild(mark);
+  }
+
+  const remove=document.createElement("button");
+  remove.className="small-btn delete";
+  remove.innerHTML=`
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/>
+   </svg>
+   <span>${escapeHTML(t("delete"))}</span>
+  `;
+  remove.addEventListener("click",()=>removeNotification(item.id));
+  actions.appendChild(remove);
+
+  content.append(heading,body,time,actions);
+  card.append(check,icon,content);
+  list.appendChild(card);
+ });
+
+ $("selectAll").checked=
+  visible.length>0 && visible.every(item=>selectedIds.has(item.id));
+}
+
+
+async function markAsRead(id){
+ if(!currentUser) return;
+
+ try{
+  await updateDoc(doc(db,"notifications",id),{
+   read:true,
+   isRead:true,
+   updatedAt:serverTimestamp()
+  });
+  showToast(t("successRead"));
+ }catch(error){
+  console.error(error);
+  showToast(t("error"));
+ }
+}
+
+async function markAllAsRead(){
+ if(!currentUser) return;
+
+ const unread=notifications.filter(item=>!isRead(item));
+ if(!unread.length) return;
+
+ if(!confirm(t("confirmAll"))) return;
+
+ try{
+  for(let i=0;i<unread.length;i+=450){
+   const batch=writeBatch(db);
+   unread.slice(i,i+450).forEach(item=>{
+    batch.update(doc(db,"notifications",item.id),{
+     read:true,
+     isRead:true,
+     updatedAt:serverTimestamp()
+    });
+   });
+   await batch.commit();
+  }
+  showToast(t("successAll"));
+ }catch(error){
+  console.error(error);
+  showToast(t("error"));
+ }
+}
+
+async function removeNotification(id){
+ if(!confirm(t("confirmDelete"))) return;
+
+ try{
+  await deleteDoc(doc(db,"notifications",id));
+  selectedIds.delete(id);
+  showToast(t("successDelete"));
+ }catch(error){
+  console.error(error);
+  showToast(t("error"));
+ }
+}
+
+async function deleteSelectedHandler(){
+ const ids=[...selectedIds];
+
+ if(!ids.length){
+  showToast(t("choose"));
+  return;
+ }
+
+ if(!confirm(t("confirmBulk"))) return;
+
+ try{
+  for(let i=0;i<ids.length;i+=450){
+   const batch=writeBatch(db);
+   ids.slice(i,i+450).forEach(id=>{
+    batch.delete(doc(db,"notifications",id));
+   });
+   await batch.commit();
+  }
+
+  selectedIds.clear();
+  showToast(t("successBulk"));
+ }catch(error){
+  console.error(error);
+  showToast(t("error"));
+ }
+}
+
+
+function setFilter(filter){
+ activeFilter=filter;
+ selectedIds.clear();
+
+ document.querySelectorAll(".filter").forEach(button=>{
+  button.classList.toggle("active",button.dataset.filter===filter);
+ });
+
+ renderNotifications();
+}
+
+function startListener(){
+ if(unsubscribe){
+  unsubscribe();
+  unsubscribe=null;
+ }
+
+ if(!currentUser) return;
+
+ $("notificationList").innerHTML=`
+  <div class="loading">
+   <div class="spinner"></div>
+   <span>${escapeHTML(t("loading"))}</span>
+  </div>
+ `;
+
+ const q=query(
+  collection(db,"notifications"),
+  where("userId","==",currentUser.uid)
+ );
+
+ unsubscribe=onSnapshot(q,snapshot=>{
+  notifications=snapshot.docs.map(document=>({
+   id:document.id,
+   ...document.data()
+  }));
+
+  renderNotifications();
+
+ },error=>{
+  console.error("Notifications error:",error);
+  $("notificationList").innerHTML=`
+   <div class="empty">
+    <div class="empty-icon">${getIcon("warning")}</div>
+    <h3>${escapeHTML(t("error"))}</h3>
+   </div>
+  `;
+ });
+}
+
+
+// Buttons
+document.querySelectorAll(".filter").forEach(button=>{
+ button.addEventListener("click",()=>{
+  setFilter(button.dataset.filter);
+ });
+});
+
+$("selectAll").addEventListener("change",event=>{
+ const visible=getVisible();
+
+ visible.forEach(item=>{
+  if(event.target.checked) selectedIds.add(item.id);
+  else selectedIds.delete(item.id);
+ });
+
+ renderNotifications();
+});
+
+$("markAllBtn").addEventListener("click",markAllAsRead);
+$("deleteSelectedBtn").addEventListener("click",deleteSelectedHandler);
+
+$("refreshBtn").addEventListener("click",()=>{
+ if(currentUser) startListener();
+});
+
+$("backBtn").addEventListener("click",()=>{
+ if(history.length>1) history.back();
+ else location.href="home.html";
+});
+
+
+// Authentication
+onAuthStateChanged(auth,user=>{
+ currentUser=user;
+
+ if(!user){
+  if(unsubscribe) unsubscribe();
+  location.replace("login.html");
+  return;
+ }
+
+ startListener();
+});
+
+applyLanguage();
+
+</script>
+
+<script type="module" src="maintenance.js"></script>
+</body>
+</html>
